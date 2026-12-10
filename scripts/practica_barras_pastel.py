@@ -94,6 +94,7 @@ def main():
     # Mapeo de sucursales a su región para mantener colores consistentes.
     region_de_sucursal = ventas.drop_duplicates("sucursal").set_index("sucursal")["region"]
     leyenda_region = [Patch(color=COLORES_REGION[r], label=r) for r in ["Sierra", "Costa"]]
+
     # ------------------------------------------------------------------
     # TODO 3: barras de días por región
     #         - `plot(kind="bar")`
@@ -101,6 +102,15 @@ def main():
     #         - escala desde cero (set_ylim(0, 200))
     #         - guardar con guardar(fig, "barras_dias_region")
     # ------------------------------------------------------------------
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    dias_region = frecuencia_region["Dias"]
+    barras = ax.bar(dias_region.index, dias_region, color=[COLORES_REGION[r] for r in dias_region.index], width=0.55)
+    ax.bar_label(barras, padding=3, fmt="%.0f")
+    ax.set(title="Días de venta registrados por región", xlabel="Región", ylabel="Días registrados (sucursal-días)")
+    ax.set_ylim(bottom=0, top=dias_region.max() * 1.18)
+    ax.grid(axis="y", alpha=0.18)
+    ax.set_axisbelow(True)
+    guardar(fig, "barras_dias_region")
 
     # ------------------------------------------------------------------
     # TODO 4: barras de días por sucursal
@@ -108,7 +118,20 @@ def main():
     #         - xlabel "Días registrados", xlim 0–60
     #         - guardar con guardar(fig, "barras_dias_sucursal")
     # ------------------------------------------------------------------
-
+    # Las cinco sucursales tienen 56 registros; los empates se ordenan por nombre.
+    dias_sucursal = frecuencia_sucursal["Dias"].sort_values(ascending=True, kind="stable")
+    fig, ax = plt.subplots(figsize=(8, 4.8))
+    barras = ax.barh(dias_sucursal.index, dias_sucursal,
+                    color=[COLORES_REGION[region_de_sucursal[s]] for s in dias_sucursal.index])
+    ax.bar_label(barras, padding=3, fmt="%.0f")
+    ax.set(title="Días de venta registrados por sucursal",
+        xlabel="Días registrados (sucursal-días)", ylabel="Sucursal")
+    ax.set_xlim(left=0, right=max(60, dias_sucursal.max() * 1.12))
+    ax.grid(axis="x", alpha=0.18)
+    ax.set_axisbelow(True)
+    ax.legend(handles=leyenda_region, title="Región", loc="center left", bbox_to_anchor=(1.01, 0.5))
+    guardar(fig, "barras_dias_sucursal")
+    
     # ------------------------------------------------------------------
     # TODO 5: volumen por región y por sucursal
     #         Pista: ventas.groupby("region")["ventas"].sum()
