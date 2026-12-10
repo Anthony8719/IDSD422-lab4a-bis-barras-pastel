@@ -207,7 +207,7 @@ def main():
     #         - guardar "pastel_volumen_sucursal"
     #         - En el informe: ¿se distingue la porción mayor de la segunda?
     # ------------------------------------------------------------------
-    
+
     # Las barras permiten comparar mejor las cinco categorías.
     fig, ax = plt.subplots(figsize=(8, 5))
     sectores, textos, porcentajes = ax.pie(
@@ -225,8 +225,13 @@ def main():
     # TODO 9: imprime las tablas de referencia y confirma los 6 gráficos
     #         Pista: print(pd.DataFrame({...})) y un print final.
     # ------------------------------------------------------------------
-
-    print(f"Listo: revisa los gráficos en {SALIDA}/")
+    esperados = [
+        "barras_dias_region", "barras_dias_sucursal",
+        "barras_volumen_region", "barras_volumen_sucursal",
+        "pastel_dias_region", "pastel_volumen_sucursal",
+    ]
+    assert all((SALIDA / f"{nombre}.png").is_file() for nombre in esperados)
+    print("\nCompletado: seis gráficos PNG en figuras/ y tablas de referencia en consola.")
 
 
 if __name__ == "__main__":
