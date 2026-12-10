@@ -192,6 +192,14 @@ def main():
     #         - guardar "pastel_dias_region"
     #         - En el informe: ¿aporta algo frente a las barras?
     # ------------------------------------------------------------------
+    fig, ax = plt.subplots(figsize=(6, 4.8))
+    ax.pie(dias_region, labels=[str(r) for r in dias_region.index], autopct="%1.1f%%", startangle=90,
+        colors=[COLORES_REGION[r] for r in dias_region.index],
+        wedgeprops={"edgecolor": "white", "linewidth": 1.2},
+        textprops={"fontsize": 11})
+    ax.set_title("Proporción de días registrados por región")
+    ax.set_ylabel("")
+    guardar(fig, "pastel_dias_region")
 
     # ------------------------------------------------------------------
     # TODO 8: pastel de sucursal (5 categorías)
