@@ -206,6 +206,22 @@ guardar(g5, "pastel_dias_region", width = 6, height = 5)
 #         - En el informe: ¿se distingue la porción mayor de la segunda?
 # ---------------------------------------------------------------------------
 
+# Las barras permiten comparar mejor las cinco categorías.
+volumen_sucursal <- volumen_sucursal %>%
+  mutate(prop = ventas_usd / sum(ventas_usd))
+colores_pastel <- setNames(COLORES_SUCURSAL, volumen_sucursal$sucursal)
+g6 <- ggplot(volumen_sucursal,
+            aes(x = "", y = ventas_usd, fill = sucursal)) +
+  geom_col(width = 1, color = "white") +
+  coord_polar(theta = "y") +
+  geom_text(aes(label = percent(prop, accuracy = 0.1)),
+            position = position_stack(vjust = 0.5), size = 3.5) +
+  scale_fill_manual(values = colores_pastel) +
+  labs(title = "Participación de cada sucursal en ventas (USD)", fill = "Sucursal") +
+  theme_void() + theme(plot.title = element_text(hjust = 0.5))
+guardar(g6, "pastel_volumen_sucursal", width = 8, height = 5)
+
+
 # ---------------------------------------------------------------------------
 # TODO 9: imprime las tablas de referencia y confirma los 6 gráficos
 #         Pista: print(...) y cat("Listo: revisa los gráficos en figuras/\n")
