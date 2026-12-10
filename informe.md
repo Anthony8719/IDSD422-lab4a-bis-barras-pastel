@@ -117,3 +117,10 @@ Se utilizó ChatGPT como herramienta de apoyo para la revisión de los bloques d
 - Dplyr. (s. f.). [Function Reference](https://dplyr.tidyverse.org/reference/). Funciones `count()`, `mutate()`, `group_by()`, `summarise()` y `arrange()`, utilizadas para calcular frecuencias, proporciones y ventas totales.
 - Ggplot2. (s. f.). [Function Reference](https://ggplot2.tidyverse.org/reference/). Funciones `ggplot()`, `geom_col()`, `geom_text()`, `coord_polar()` y `ggsave()`, utilizadas para construir y guardar los gráficos.
 - Scales. (s. f.). [Function Reference](https://scales.r-lib.org/reference/). Funciones `label_comma()`, `comma()` y `percent()`, utilizadas para mostrar separadores de miles y porcentajes.
+
+## Evidencias complementarias
+
+La organización de los anexos, la correspondencia entre las
+actividades y sus evidencias, y la verificación de resultados
+en Python y R se encuentran documentadas en el
+[índice de anexos](anexos/README.md).
