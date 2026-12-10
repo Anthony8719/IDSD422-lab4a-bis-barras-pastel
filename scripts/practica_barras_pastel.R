@@ -80,6 +80,17 @@ regiones_sucursal <- ventas %>% distinct(sucursal, region)
 #         - escala desde cero: scale_y_continuous(limits = c(0, 200))
 #         - guardar con guardar(p, "barras_dias_region")
 # ---------------------------------------------------------------------------
+g1 <- ggplot(frecuencia_region,
+            aes(x = reorder(region, -dias), y = dias, fill = region)) +
+  geom_col(width = 0.55) +
+  geom_text(aes(label = dias), vjust = -0.4) +
+  scale_fill_manual(values = COLORES_REGION) +
+  scale_y_continuous(limits = c(0, max(frecuencia_region$dias) * 1.18),
+                    expand = expansion(mult = c(0, 0))) +
+  labs(title = "Días de venta registrados por región", x = "Región",
+      y = "Días registrados (sucursal-días)") +
+  theme_minimal() + theme(legend.position = "none")
+guardar(g1, "barras_dias_region")
 
 # ---------------------------------------------------------------------------
 # TODO 4: barras de días por sucursal
@@ -88,6 +99,20 @@ regiones_sucursal <- ventas %>% distinct(sucursal, region)
 #         - scale_x_continuous(limits = c(0, 60))
 #         - guardar "barras_dias_sucursal"
 # ---------------------------------------------------------------------------
+
+# Hay 56 registros en todas; el orden entre empates es alfabético.
+frecuencia_sucursal_plot <- frecuencia_sucursal %>%
+  left_join(regiones_sucursal, by = "sucursal")
+g2 <- ggplot(frecuencia_sucursal_plot,
+            aes(x = dias, y = reorder(sucursal, dias), fill = region)) +
+  geom_col() +
+  geom_text(aes(label = dias), hjust = -0.25) +
+  scale_fill_manual(values = COLORES_REGION) +
+  scale_x_continuous(limits = c(0, 65), expand = expansion(mult = c(0, 0))) +
+  labs(title = "Días de venta registrados por sucursal",
+      x = "Días registrados (sucursal-días)", y = "Sucursal", fill = "Región") +
+  theme_minimal()
+guardar(g2, "barras_dias_sucursal", width = 8)
 
 # ---------------------------------------------------------------------------
 # TODO 5: volumen por región y por sucursal
