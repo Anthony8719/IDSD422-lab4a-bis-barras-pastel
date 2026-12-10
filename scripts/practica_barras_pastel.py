@@ -160,6 +160,30 @@ def main():
     #           eje X "Ventas (USD)".
     #         - guardar "barras_volumen_region" y "barras_volumen_sucursal".
     # ------------------------------------------------------------------
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    barras = ax.bar(volumen_region.index, volumen_region,
+                    color=[COLORES_REGION[r] for r in volumen_region.index], width=0.55)
+    ax.bar_label(barras, labels=[f"{x:,.0f}" for x in volumen_region], padding=3)
+    ax.set(title="Ventas totales por región", xlabel="Región", ylabel="Ventas (USD)")
+    ax.set_ylim(bottom=0, top=volumen_region.max() * 1.17)
+    ax.yaxis.set_major_formatter(MILES)
+    ax.grid(axis="y", alpha=0.18)
+    ax.set_axisbelow(True)
+    guardar(fig, "barras_volumen_region")
+
+    # Barras de volumen por sucursal: horizontales y ordenadas.
+    volumen_asc = volumen_sucursal.sort_values(ascending=True)
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    barras = ax.barh(volumen_asc.index, volumen_asc,
+                    color=[COLORES_REGION[region_de_sucursal[s]] for s in volumen_asc.index])
+    ax.bar_label(barras, labels=[f"{x:,.0f}" for x in volumen_asc], padding=4)
+    ax.set(title="Ventas totales por sucursal", xlabel="Ventas (USD)", ylabel="Sucursal")
+    ax.set_xlim(left=0, right=volumen_asc.max() * 1.19)
+    ax.xaxis.set_major_formatter(MILES)
+    ax.grid(axis="x", alpha=0.18)
+    ax.set_axisbelow(True)
+    ax.legend(handles=leyenda_region, title="Región", loc="center left", bbox_to_anchor=(1.01, 0.5))
+    guardar(fig, "barras_volumen_sucursal")
 
     # ------------------------------------------------------------------
     # TODO 7: pastel de región (2 categorías)
