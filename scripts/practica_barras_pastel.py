@@ -131,13 +131,26 @@ def main():
     ax.set_axisbelow(True)
     ax.legend(handles=leyenda_region, title="Región", loc="center left", bbox_to_anchor=(1.01, 0.5))
     guardar(fig, "barras_dias_sucursal")
-    
+
     # ------------------------------------------------------------------
     # TODO 5: volumen por región y por sucursal
     #         Pista: ventas.groupby("region")["ventas"].sum()
     #                ventas.groupby("sucursal")["ventas"].sum()
     #         Calcula también la venta media por día (volumen / días).
     # ------------------------------------------------------------------
+    volumen_region = ventas.groupby("region")["ventas"].sum().sort_values(ascending=False)
+    volumen_sucursal = ventas.groupby("sucursal")["ventas"].sum().sort_values(ascending=False)
+    comparacion = frecuencia_region[["Dias"]].copy()
+    comparacion["% días"] = comparacion["Dias"] / len(ventas) * 100
+    comparacion["Ventas (USD)"] = volumen_region.reindex(comparacion.index)
+    comparacion["% volumen"] = comparacion["Ventas (USD)"] / ventas["ventas"].sum() * 100
+    comparacion["Venta media por día (USD)"] = comparacion["Ventas (USD)"] / comparacion["Dias"]
+    assert abs(comparacion["% días"].sum() - 100) < 1e-9
+    assert abs(comparacion["% volumen"].sum() - 100) < 1e-9
+    print("\nCOMPARACIÓN DE DÍAS VS. DÓLARES POR REGIÓN")
+    print(comparacion.to_string(float_format=lambda v: f"{v:,.2f}"))
+    print(f"\nTOTAL DE VENTAS: USD {ventas['ventas'].sum():,.2f}")
+    print("Nota: 'venta media por día' divide entre registros sucursal-día, no entre 56 fechas de calendario.")
 
     # ------------------------------------------------------------------
     # TODO 6: barras de volumen
