@@ -1,14 +1,17 @@
 # Sistema
 .DS_Store
+Thumbs.db
 
 # Python
 __pycache__/
-*.py[cod]
-.ipynb_checkpoints/
+*.pyc
+.venv/
+venv/
 
 # R
 .Rhistory
 .RData
+.Rproj.user/
 
-# Salidas generadas por los scripts
-figuras/
+# Visual Studio Code
+.vscode/

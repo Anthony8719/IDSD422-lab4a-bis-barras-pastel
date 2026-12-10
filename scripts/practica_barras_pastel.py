@@ -20,18 +20,44 @@ matplotlib.use("Agg")  # permite ejecutar sin pantalla
 
 import matplotlib.pyplot as plt
 import pandas as pd
+from matplotlib.patches import Patch
 from matplotlib.ticker import FuncFormatter
 
-AZUL, ORO = "#205080", "#8a6d1f"
-SALIDA = Path("figuras")
-SALIDA.mkdir(exist_ok=True)
+# Rutas de entrada y salida del repositorio.
+RAIZ = Path(__file__).resolve().parent.parent
+ENTRADA = RAIZ / "data" / "ventas_diarias.csv"
+SALIDA = RAIZ / "figuras"
+SALIDA.mkdir(parents=True, exist_ok=True)
+
+AZUL = "#205080"
+ORO = "#b28d37"
+COLORES_REGION = {"Sierra": AZUL, "Costa": ORO}
+COLORES_SUCURSAL = ["#205080", "#b28d37", "#5280ad", "#8b6d9c", "#5f9b88"]
+MILES = FuncFormatter(lambda numero, posicion: f"{numero:,.0f}")
 
 
 def guardar(fig, nombre):
-    """Guarda la figura como PNG y libera la memoria."""
+    """Guarda y cierra la figura para no dejar ventanas o memoria ocupadas."""
     fig.tight_layout()
-    fig.savefig(SALIDA / f"{nombre}.png", dpi=150, bbox_inches="tight", facecolor="white")
+    ruta = SALIDA / f"{nombre}.png"
+    fig.savefig(ruta, dpi=180, bbox_inches="tight", facecolor="white")
     plt.close(fig)
+    print(f"Figura guardada: {ruta.relative_to(RAIZ)}")
+
+
+def tabla_frecuencia(ventas, columna):
+    """Cuenta los registros y calcula la frecuencia relativa sobre 280 filas."""
+    absoluta = ventas[columna].value_counts().sort_index()
+    absoluta = absoluta.sort_values(ascending=False, kind="stable")
+    tabla = pd.DataFrame({"Dias": absoluta})
+    tabla["Frecuencia relativa"] = tabla["Dias"] / len(ventas)
+    assert tabla["Dias"].sum() == 280
+    assert abs(tabla["Frecuencia relativa"].sum() - 1.0) < 1e-12
+    return tabla
+
+
+def formato_tabla(tabla):
+    return tabla.to_string(float_format=lambda valor: f"{valor:,.4f}")
 
 
 def main():
@@ -39,13 +65,35 @@ def main():
     # TODO 1: carga data/ventas_diarias.csv en `ventas`
     #         Pista: pd.read_csv("data/ventas_diarias.csv")
     # ------------------------------------------------------------------
+    ventas = pd.read_csv(ENTRADA, parse_dates=["fecha"])
+    columnas = {"fecha", "sucursal", "region", "ventas", "clientes"}
+    assert columnas.issubset(ventas.columns), "Faltan columnas del CSV."
+    assert ventas.shape == (280, 5), f"Se esperaban (280, 5): {ventas.shape}"
+    assert ventas["sucursal"].nunique() == 5, "Debe haber cinco sucursales."
+    assert ventas["region"].nunique() == 2, "Debe haber dos regiones."
+    assert ventas["fecha"].nunique() == 56, "Deben existir 56 fechas diferentes."
+    assert not ventas[["fecha", "sucursal", "region", "ventas"]].isna().any().any()
+    assert not ventas.duplicated(subset=["fecha", "sucursal"]).any()
+    assert (ventas.groupby("sucursal")["fecha"].nunique() == 56).all()
+    ventas["ventas"] = pd.to_numeric(ventas["ventas"], errors="raise")
+    print(f"Datos correctos: {len(ventas)} registros, 5 sucursales, 56 fechas.")
 
     # ------------------------------------------------------------------
     # TODO 2: tablas de frecuencia (absoluta y relativa) por región y sucursal
     #         Pista: value_counts() y value_counts(normalize=True)
     #         Verifica que las absolutas suman 280 y las relativas 1.0.
     # ------------------------------------------------------------------
+    frecuencia_region = tabla_frecuencia(ventas, "region")
+    frecuencia_sucursal = tabla_frecuencia(ventas, "sucursal")
+    print("\nTABLA DE FRECUENCIA POR REGIÓN (base: sucursal-días)")
+    print(formato_tabla(frecuencia_region))
+    print("\nTABLA DE FRECUENCIA POR SUCURSAL (base: sucursal-días)")
+    print(formato_tabla(frecuencia_sucursal))
+    print("Verificación: ambas tablas suman 280 registros y 1.0000 de proporción.")
 
+    # Mapeo de sucursales a su región para mantener colores consistentes.
+    region_de_sucursal = ventas.drop_duplicates("sucursal").set_index("sucursal")["region"]
+    leyenda_region = [Patch(color=COLORES_REGION[r], label=r) for r in ["Sierra", "Costa"]]
     # ------------------------------------------------------------------
     # TODO 3: barras de días por región
     #         - `plot(kind="bar")`
