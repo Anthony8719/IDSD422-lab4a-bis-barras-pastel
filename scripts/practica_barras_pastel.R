@@ -155,6 +155,32 @@ cat("Promedio por sucursal-día = ventas de región / registros de región.\n")
 #         - guardar "barras_volumen_region" y "barras_volumen_sucursal".
 # ---------------------------------------------------------------------------
 
+g3 <- ggplot(volumen_region,
+            aes(x = reorder(region, -ventas_usd), y = ventas_usd, fill = region)) +
+  geom_col(width = 0.55) +
+  geom_text(aes(label = comma(ventas_usd)), vjust = -0.4) +
+  scale_fill_manual(values = COLORES_REGION) +
+  scale_y_continuous(labels = label_comma(),
+                     limits = c(0, max(volumen_region$ventas_usd) * 1.18),
+                    expand = expansion(mult = c(0, 0))) +
+  labs(title = "Ventas totales por región", x = "Región", y = "Ventas (USD)") +
+  theme_minimal() + theme(legend.position = "none")
+guardar(g3, "barras_volumen_region")
+
+# Barras de volumen por sucursal: horizontales y ordenadas.
+g4 <- ggplot(volumen_sucursal,
+            aes(x = ventas_usd, y = reorder(sucursal, ventas_usd), fill = region)) +
+  geom_col() +
+  geom_text(aes(label = comma(ventas_usd)), hjust = -0.15) +
+  scale_fill_manual(values = COLORES_REGION) +
+  scale_x_continuous(labels = label_comma(),
+                     limits = c(0, max(volumen_sucursal$ventas_usd) * 1.19),
+                    expand = expansion(mult = c(0, 0))) +
+  labs(title = "Ventas totales por sucursal", x = "Ventas (USD)",
+      y = "Sucursal", fill = "Región") +
+  theme_minimal()
+guardar(g4, "barras_volumen_sucursal", width = 8)
+
 # ---------------------------------------------------------------------------
 # TODO 7: pastel de región (2 categorías)
 #         - geom_col(width = 1) + coord_polar("y") + theme_void()
