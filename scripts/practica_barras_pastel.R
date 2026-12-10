@@ -188,6 +188,16 @@ guardar(g4, "barras_volumen_sucursal", width = 8)
 #         - guardar "pastel_dias_region"
 #         - En el informe: ¿aporta algo frente a las barras?
 # ---------------------------------------------------------------------------
+g5 <- ggplot(frecuencia_region,
+            aes(x = "", y = dias, fill = region)) +
+  geom_col(width = 1, color = "white") +
+  coord_polar(theta = "y") +
+  geom_text(aes(label = percent(prop, accuracy = 0.1)),
+            position = position_stack(vjust = 0.5)) +
+  scale_fill_manual(values = COLORES_REGION) +
+  labs(title = "Proporción de días registrados por región", fill = "Región") +
+  theme_void() + theme(plot.title = element_text(hjust = 0.5))
+guardar(g5, "pastel_dias_region", width = 6, height = 5)
 
 # ---------------------------------------------------------------------------
 # TODO 8: pastel de sucursal (5 categorías)
