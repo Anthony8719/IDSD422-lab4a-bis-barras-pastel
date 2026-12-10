@@ -16,26 +16,62 @@ library(ggplot2)
 library(dplyr)
 library(scales)
 
-AZUL <- "#205080"; ORO <- "#8a6d1f"
-dir.create("figuras", showWarnings = FALSE)
+AZUL <- "#205080"
+ORO <- "#b28d37"
+COLORES_REGION <- c("Sierra" = AZUL, "Costa" = ORO)
+COLORES_SUCURSAL <- c("#205080", "#b28d37", "#5280ad", "#8b6d9c", "#5f9b88")
 
+# Usamos la raíz del repositorio como carpeta de trabajo (instrucción del README).
+dir.create("figuras/R", showWarnings = FALSE)
 
-guardar <- function(p, nombre, width = 7, height = 4) {
-  ggsave(file.path("figuras", paste0(nombre, ".png")),
-         p, width = width, height = height, dpi = 150, bg = "white")
+guardar <- function(grafico, nombre, width = 7, height = 4.5) {
+  ggsave(filename = file.path("figuras/R", paste0(nombre, ".png")),
+        plot = grafico, width = width, height = height, dpi = 180,
+        bg = "white")
+  cat("Figura guardada: figuras/R/", nombre, ".png\n", sep = "")
 }
-
 
 # ---------------------------------------------------------------------------
 # TODO 1: carga data/ventas_diarias.csv en `ventas`
 #         Pista: read.csv("data/ventas_diarias.csv")
 # ---------------------------------------------------------------------------
+ventas <- read.csv("data/ventas_diarias.csv", stringsAsFactors = FALSE)
+stopifnot(nrow(ventas) == 280, ncol(ventas) == 5)
+stopifnot(all(c("fecha", "sucursal", "region", "ventas", "clientes") %in% names(ventas)))
+stopifnot(length(unique(ventas$sucursal)) == 5)
+stopifnot(length(unique(ventas$region)) == 2)
+stopifnot(length(unique(ventas$fecha)) == 56)
+stopifnot(!anyNA(ventas[, c("fecha", "sucursal", "region", "ventas")]))
+stopifnot(!any(duplicated(ventas[, c("fecha", "sucursal")])))
+stopifnot(all(table(ventas$sucursal) == 56))
+cat("Datos correctos: 280 registros, 5 sucursales y 56 fechas.\n")
 
 # ---------------------------------------------------------------------------
 # TODO 2: tablas de frecuencia (absoluta y relativa) por región y sucursal
 #         Pista: count(region) |> mutate(prop = n / sum(n))
 #         Verifica que las absolutas suman 280 y las relativas 1.0.
 # ---------------------------------------------------------------------------
+frecuencia_region <- ventas %>%
+  count(region, name = "dias") %>%
+  arrange(desc(dias), region) %>%
+  mutate(prop = dias / sum(dias))
+
+frecuencia_sucursal <- ventas %>%
+  count(sucursal, name = "dias") %>%
+  arrange(desc(dias), sucursal) %>%
+  mutate(prop = dias / sum(dias))
+
+stopifnot(sum(frecuencia_region$dias) == 280,
+          sum(frecuencia_sucursal$dias) == 280,
+          isTRUE(all.equal(sum(frecuencia_region$prop), 1)),
+          isTRUE(all.equal(sum(frecuencia_sucursal$prop), 1)))
+
+cat("\nFRECUENCIAS POR REGIÓN (base: sucursal-días)\n")
+print(frecuencia_region)
+cat("\nFRECUENCIAS POR SUCURSAL (base: sucursal-días)\n")
+print(frecuencia_sucursal)
+
+regiones_sucursal <- ventas %>% distinct(sucursal, region)
 
 # ---------------------------------------------------------------------------
 # TODO 3: barras de días por región
@@ -89,4 +125,4 @@ guardar <- function(p, nombre, width = 7, height = 4) {
 #         Pista: print(...) y cat("Listo: revisa los gráficos en figuras/\n")
 # ---------------------------------------------------------------------------
 
-cat("Listo: revisa los gráficos en figuras/\n")
+cat("Listo: revisa los gráficos en figuras/R/\n")
