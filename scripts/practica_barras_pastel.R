@@ -121,6 +121,31 @@ guardar(g2, "barras_dias_sucursal", width = 8)
 #         Calcula también la venta media por día (volumen / días).
 # ---------------------------------------------------------------------------
 
+volumen_region <- ventas %>%
+  group_by(region) %>%
+  summarise(ventas_usd = sum(ventas), .groups = "drop") %>%
+  arrange(desc(ventas_usd))
+
+volumen_sucursal <- ventas %>%
+  group_by(sucursal, region) %>%
+  summarise(ventas_usd = sum(ventas), .groups = "drop") %>%
+  arrange(desc(ventas_usd))
+
+comparacion <- frecuencia_region %>%
+  left_join(volumen_region, by = "region") %>%
+  mutate(porcentaje_dias = prop * 100,
+         porcentaje_volumen = ventas_usd / sum(ventas_usd) * 100,
+        venta_media_por_dia = ventas_usd / dias) %>%
+  select(region, dias, porcentaje_dias, ventas_usd,
+        porcentaje_volumen, venta_media_por_dia)
+
+stopifnot(abs(sum(comparacion$porcentaje_dias) - 100) < 1e-9,
+          abs(sum(comparacion$porcentaje_volumen) - 100) < 1e-9)
+cat("\nCOMPARACIÓN DÍAS VS. DÓLARES\n")
+print(comparacion)
+cat("Total USD:", sum(ventas$ventas), "\n")
+cat("Promedio por sucursal-día = ventas de región / registros de región.\n")
+
 # ---------------------------------------------------------------------------
 # TODO 6: barras de volumen
 #         - por región: geom_col(), eje Y "Ventas (USD)",
