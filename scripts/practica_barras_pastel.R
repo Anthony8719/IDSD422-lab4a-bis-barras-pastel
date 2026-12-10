@@ -227,4 +227,10 @@ guardar(g6, "pastel_volumen_sucursal", width = 8, height = 5)
 #         Pista: print(...) y cat("Listo: revisa los gráficos en figuras/\n")
 # ---------------------------------------------------------------------------
 
-cat("Listo: revisa los gráficos en figuras/R/\n")
+nombres <- c("barras_dias_region", "barras_dias_sucursal",
+            "barras_volumen_region", "barras_volumen_sucursal",
+            "pastel_dias_region", "pastel_volumen_sucursal")
+
+stopifnot(all(file.exists(file.path("figuras/R", paste0(nombres, ".png")))))
+
+cat("\nCompletado: seis imágenes PNG disponibles en figuras/R/.\n")
