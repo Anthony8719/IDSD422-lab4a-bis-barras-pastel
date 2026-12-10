@@ -207,6 +207,19 @@ def main():
     #         - guardar "pastel_volumen_sucursal"
     #         - En el informe: ¿se distingue la porción mayor de la segunda?
     # ------------------------------------------------------------------
+    
+    # Las barras permiten comparar mejor las cinco categorías.
+    fig, ax = plt.subplots(figsize=(8, 5))
+    sectores, textos, porcentajes = ax.pie(
+        volumen_sucursal, autopct="%1.1f%%", startangle=90,
+        colors=COLORES_SUCURSAL, pctdistance=0.75,
+        wedgeprops={"edgecolor": "white", "linewidth": 1.2},
+        textprops={"fontsize": 10})
+    ax.legend(sectores, volumen_sucursal.index, title="Sucursal",
+            loc="center left", bbox_to_anchor=(1, 0.5))
+    ax.set_title("Participación de cada sucursal en ventas (USD)")
+    ax.set_ylabel("")
+    guardar(fig, "pastel_volumen_sucursal")
 
     # ------------------------------------------------------------------
     # TODO 9: imprime las tablas de referencia y confirma los 6 gráficos
