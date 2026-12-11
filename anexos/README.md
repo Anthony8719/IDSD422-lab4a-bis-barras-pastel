@@ -16,6 +16,16 @@ El PDF se generó directamente a partir del Markdown, conservando los resultados
 
 Esta organización permite diferenciar el contenido analítico de los materiales de respaldo, manteniendo la coherencia entre el informe académico y el proyecto desarrollado.
 
+Como complemento del informe académico, se elaboró una
+[memoria técnica](MEMORIA_TECNICA.md) que documenta los objetivos,
+el desarrollo detallado de cada TODO en Python y R, los fundamentos
+estadísticos, las comprobaciones matemáticas, las dificultades
+técnicas y las conclusiones del trabajo.
+
+Esta documentación permite ampliar la consulta del procedimiento
+sin modificar la extensión del informe principal.
+
+
 ## 2. Organización de las evidencias
 
 Las evidencias se organizaron de acuerdo con las etapas de desarrollo de la práctica y los dos lenguajes de programación utilizados.
@@ -155,6 +165,7 @@ La maquetación permitió conservar una carátula institucional independiente y 
 - [Informe académico en PDF](../informes/).
 - [Hoja de estilos del informe](../informe.css).
 - [README principal del proyecto](../README.md).
+- [Memoria técnica: procedimiento, fundamentos y validaciones](MEMORIA_TECNICA.md).
 - [Criterios específicos de evaluación](../EVALUACION.md).
 
 ### Código y datos

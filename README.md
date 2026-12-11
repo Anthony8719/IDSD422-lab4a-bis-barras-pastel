@@ -62,3 +62,19 @@ Los scripts leen `data/ventas_diarias.csv` y deben guardar los seis gráficos en
 El informe `informe.md` con las tablas, los seis gráficos y las interpretaciones. Los criterios están en `EVALUACION.md`.
 
 *Práctica guiada 4a-bis, IDSD422, Estadística y Programación para Ciencia de Datos I, 2026-B.*
+
+
+## Documentación técnica complementaria
+
+El proyecto incluye documentación adicional sobre el procedimiento,
+los fundamentos estadísticos, las implementaciones en Python y R,
+las validaciones realizadas y las decisiones técnicas adoptadas.
+
+- [Informe académico en PDF](informes/).
+- [Informe principal en Markdown](informe.md).
+- [Índice de anexos y evidencias](anexos/README.md).
+- [Memoria técnica de la práctica](anexos/MEMORIA_TECNICA.md).
+
+Estos recursos complementan los resultados del informe principal
+y permiten consultar y reproducir las distintas etapas del análisis, se tomó está decisión por la extensión máxima de 3 hojas de contenido para el informe, establecido en la guía proporcionado por el docente.
+
